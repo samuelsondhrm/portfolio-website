@@ -1,0 +1,63 @@
+{
+  "slug": "warlog",
+  "title": "WARLOG",
+  "aka": null,
+  "oneLiner": "Small shop owners record sales and stock by sending a WhatsApp voice note.",
+  "role": "WhatsApp webhook, API endpoints, Firestore repositories, tests, owner interviews",
+  "team": "team of 4",
+  "period": "Jun 2026",
+  "status": "competition",
+  "award": "2nd of 100+ teams, GCW 2.0 Hackathon (Gunadarma Codeweek)",
+  "stack": [
+    "Python",
+    "FastAPI",
+    "Google Cloud Run",
+    "Firestore",
+    "BigQuery",
+    "Gemini API",
+    "WhatsApp Business API",
+    "Flutter"
+  ],
+  "links": {
+    "repo": null,
+    "live": null,
+    "demo": null
+  },
+  "repoVisibility": "private",
+  "caseStudy": true,
+  "cardImage": "/projects/warlog/card.webp",
+  "images": [
+    {
+      "src": "/projects/warlog/card.webp",
+      "alt": "Flow drawing. A voice note goes through speech-to-text and intent parsing to a confidence gate at 0.85. Below the gate, WARLOG asks the owner to say it again. Past it, WARLOG records the sale and updates the stock. A separate path turns average sales and lead time into a restock draft.",
+      "kind": "illustration",
+      "caption": "Illustration of the voice-note flow, with the restock draft as its own path. This is a drawing, with no product screens in it."
+    },
+    {
+      "src": "/projects/warlog/gate-and-restock.webp",
+      "alt": "Two panels. Voice note: a score scale from 0 to 1 with a mark at 0.85, where a lower score means WARLOG asks the owner to say it again and a higher one means it records at once. Restock: average daily sales and supplier lead time set a quantity, which becomes a draft to the wholesaler for the owner to approve.",
+      "kind": "illustration",
+      "caption": "Illustration of the two paths. The score is the lower of the speech and intent confidences, and 0.85 is the default."
+    }
+  ],
+  "demo": {
+    "type": "none",
+    "src": null,
+    "poster": null,
+    "durationSec": null
+  },
+  "metrics": [
+    {
+      "label": "Hackathon placing",
+      "value": "2nd of 100+ teams"
+    },
+    {
+      "label": "Shop owners interviewed",
+      "value": "4"
+    },
+    {
+      "label": "Default confidence gate",
+      "value": "0.85"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+---
+title: "Mejiro Express"
+oneLiner: "Picks which packages to load into a truck, finds a legal 3D arrangement, and replays every move of the search."
+role: "Hill climbing, move generator, 3D viewer"
+period: "Sep to Nov 2026"
+stack: ["Python", "FastAPI", "NumPy", "TypeScript", "React", "React Three Fiber", "Three.js", "Zustand", "Docker"]
+slug: "mejirowise"
+---
+
+## Summary
+
+A truck has limited space and a weight limit, and some packages break if you stack on them. Mejiro Express picks the packages worth loading and finds a legal place for each one. In our team of three, I built the hill-climbing search and the 3D viewer that replays it move by move. On our nine-package test, my sideways variant reached the best possible load with all three seeds. A teammate's simulated annealing matched it in a tenth of the time.
+
+## Context and constraints
+
+This was a group project for IF3170, the Artificial Intelligence course at ITB. Three of us built it. I wrote the move generator, the hill-climbing search and the 3D viewer. Teammate A wrote the domain models, the genetic algorithm and the experiment runner. Teammate B wrote the constraint validator, the objective and simulated annealing.
+
+A legal load follows these rules:
+
+- Every package stays inside the truck, and no two packages overlap.
+- A package above the floor touches at least one package below it. Partial support counts.
+- Nothing rests on a fragile package.
+- The total weight stays within the truck's limit.
+
+The score is the total value of the loaded packages. The benchmark uses one truck, nine packages and three seeds, so it says little about larger fleets.
+
+## Decisions
+
+### One climber, four policies
+
+**Options considered.** Four hill-climbing variants: steepest ascent, stochastic, sideways moves and random restart. Each could live in its own class, or all four could share one climb loop.
+
+**What I chose.** I wrote sideways first, then added the other three to the same `HillClimbing` class. The variant decides which neighbor to accept and when to stop. Random restart calls steepest ascent from a new random load each time. Teammate A later revised the stochastic variant to test one random neighbor per step.
+
+Seed 123 shows the difference. Steepest ascent and sideways follow the same path to a score of 170. Steepest ascent stops there. Sideways accepts a swap with an equal score, and the next two moves reach 200 and 208.
+
+**What it cost me.** Sideways took 16.5 seconds on average. Simulated annealing took 1.6 seconds for the same final score. After sideways finds the best load, it keeps trading equal moves until it hits a limit of 100 in a row.
+
+### Propose moves that have a chance
+
+**Options considered.** Pick a random 3D coordinate and let the validator reject bad ones, write a packing heuristic, or sample from heights where a package could rest.
+
+**What I chose.** Three moves: relocate, rotate and swap. For a relocate, x and y are random, and z comes from the truck floor or the top of a package in the same truck. The validator checks each candidate before hill climbing or annealing scores it. The genetic algorithm uses the same proposals without that filter.
+
+**Why.** Sampling those heights makes supported positions likely without a packing heuristic. The validator keeps the final say on every rule.
+
+**What it cost me.** Three of the four variants ask for up to 50 valid neighbors per step, and each candidate goes through the full validator.
+
+### Show the whole fleet in one scene
+
+**Options considered.** Teammate A scaffolded the first scene. My first version on top of it showed one truck at a time with a selector. The second shows every truck, plus a dock for the packages left behind.
+
+**What I chose.** The full fleet view. Packages fly between the dock and the trucks, and a dashed arc marks each move. Click a truck and the camera locks onto it. A replay bar steps through the stored state of each iteration. One module converts backend coordinates to Three.js axes, so the rest of the scene never deals with two systems.
+
+**What it cost me.** Labels drifted from the camera and cut into the boxes, so I had to fix their timing and depth. The redesign commit touched 72 files.
+
+## Result and reflection
+
+The best possible score on the test set is 208. We checked all 512 package combinations against the weight limit, and none beats 208. A legal arrangement with that score exists, so 208 is the optimum.
+
+| Method | Final score hits 208 | Best score hits 208 | Average time |
+|---|---|---|---|
+| Sideways | 3 of 3 | 3 of 3 | 16.5 s |
+| Simulated annealing | 3 of 3 | 3 of 3 | 1.6 s |
+| Random restart | 1 of 3 | 3 of 3 | 4.7 s |
+| Genetic algorithm | 2 of 3 | 3 of 3 | 0.9 s |
+| Steepest ascent | 2 of 3 | 2 of 3 | 0.5 s |
+| Stochastic | 1 of 3 | 1 of 3 | 1.1 s |
+
+Our report names simulated annealing the best method on this test. The report suggests more seeds, larger datasets and multi-truck tests as next steps.

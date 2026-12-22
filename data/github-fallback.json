@@ -1,0 +1,8 @@
+{
+  "note": "Used when the GitHub API fails. Keys are lowercase owner/repo. pushed_at comes from the last commit in a local clone, read 23 Dec 2026. null means unknown.",
+  "repos": {
+    "neswaea/if3110_k01_g03": { "language": "Go", "pushed_at": "2026-11-23T06:02:17Z", "stargazers_count": null },
+    "samuelsondhrm/lari-balok-cv": { "language": "Python", "pushed_at": "2026-11-22T08:26:15Z", "stargazers_count": null },
+    "samuelsondhrm/mejirowise": { "language": "Python", "pushed_at": "2026-11-05T18:32:47Z", "stargazers_count": null }
+  }
+}

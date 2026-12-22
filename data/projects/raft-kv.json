@@ -1,0 +1,51 @@
+{
+  "slug": "raft-kv",
+  "title": "consensus-wise",
+  "aka": "Raft KV",
+  "oneLiner": "A four-node Raft key-value store in Rust. When the leader dies, it elects a new one and keeps the data.",
+  "role": "Log replication, commit advancement, write-ahead log, recovery, snapshots and compaction",
+  "team": "team of 4",
+  "period": "Nov 2026",
+  "status": "coursework",
+  "award": null,
+  "stack": [
+    "Rust",
+    "Tokio",
+    "TCP",
+    "JSON",
+    "Docker Compose"
+  ],
+  "links": {
+    "repo": null,
+    "live": null,
+    "demo": null
+  },
+  "repoVisibility": "private",
+  "caseStudy": false,
+  "cardImage": "/projects/raft-kv/card.webp",
+  "images": [
+    {
+      "src": "/projects/raft-kv/card.webp",
+      "alt": "Four nodes, each with a row of numbered log entries. node-1 is marked killed and stops at 9 entries from term 1. node-2, node-3 and the new leader node-4 hold the same 9 plus 4 entries from term 2.",
+      "kind": "illustration",
+      "caption": "Illustration drawn from the output of a real run on localhost, after the leader node-1 was killed."
+    }
+  ],
+  "demo": {
+    "type": "video",
+    "src": "/projects/raft-kv/demo.mp4",
+    "poster": "/projects/raft-kv/demo-poster.webp",
+    "durationSec": 8,
+    "caption": "Replay drawn from the real output of a run on localhost. Timing rescaled: a 13-second run in 8 seconds, with the writes slowed down and the election wait sped up."
+  },
+  "metrics": [
+    {
+      "label": "Tests passed",
+      "value": "337"
+    },
+    {
+      "label": "Log entries recovered from disk after a kill",
+      "value": "9 of 9"
+    }
+  ]
+}

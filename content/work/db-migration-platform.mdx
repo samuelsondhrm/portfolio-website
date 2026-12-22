@@ -1,0 +1,76 @@
+---
+title: "Database migration platform"
+oneLiner: "Teams browse their databases and run reviewed SQL migrations, with a record of every attempt."
+role: "Backend and platform engineer: queue, locks, connections, telemetry, load tests"
+period: "Oct to Nov 2026"
+stack: ["Go", "PostgreSQL", "SQLite", "NATS JetStream", "OpenTelemetry", "Prometheus", "Grafana", "k6", "React", "TanStack", "Docker"]
+slug: "db-migration-platform"
+---
+
+## Summary
+
+Changing a live database is risky: two people can run a change at once, or the network can drop at the worst moment. Our team of three built a web app where teams browse their databases, review each other's changes and run them in the background. In our final load test, two runs of 2,100 migrations finished with zero failures.
+
+## Context and constraints
+
+This was the group project for IF3110 Web Development at ITB. The commits run from 20 October to 23 November 2026. The app manages PostgreSQL and SQLite databases, and each group of users gets view or edit rights per database.
+
+We split the work by module:
+
+- **Me:** the connection registry, database adapters, data viewer, outbox and queue, locks, telemetry, load tests and the Docker setup. I also wrote most of the frontend shell.
+- **Teammate A:** the migration executor and schema comparison.
+- **Teammate B:** login, access rules, reviews and the audit log.
+
+I wrote 83 of the 176 non-merge commits.
+
+The first version ran each migration inside the HTTP request, with an in-memory lock in the API process. The second version moved that work to separate workers. We ran the load tests on one laptop with Docker Compose.
+
+![Diagram of the path from approved request to recorded attempt](/projects/db-migration-platform/pipeline.webp)
+
+## Decisions
+
+### Write the job and the message in one transaction
+
+**Options considered:** Keep the migration inside the request, as version one did. Save the job, then publish to the queue. Or save the job and an outbox row together, and let a relay publish the row.
+
+**What I chose:** The outbox. One PostgreSQL transaction writes both rows. A relay reads the outbox and publishes to NATS JetStream. `LISTEN/NOTIFY` wakes the relay, and a 500 ms poll covers a lost signal.
+
+**Why:** My comment in `outbox.go` gives the reason: "a job exists exactly when its execution row commits." If the relay crashes after it publishes, it sends the same message ID again and JetStream drops the copy.
+
+### Put the lock on the target database
+
+**Options considered:** The in-memory lock from version one, which covers one process. A status row in our own database. Or a PostgreSQL advisory lock on the target.
+
+**What I chose:** The advisory lock, held by the same connection that runs the migration. A unique index on running jobs stays as a second guard. SQLite has no such lock, so those targets use one on our metadata database.
+
+**Why:** A dead worker cannot leave the lock behind. PostgreSQL ends the session, drops the lock and rolls back the open transaction.
+
+**What it cost me:** Each running job pins a connection. My health check on that connection also had a bug: a statement that outlasted its five-second timeout looked like a lost lock. I fixed it in commit `8942bce` and added a six-second test.
+
+### Treat a lost reply as unknown
+
+**Options considered:** Mark the job as failed when the connection drops. Run it again. Or record "unknown" and look for proof.
+
+**What I chose:** This was a team call: look for proof. The migration writes a history row in the same transaction as the SQL. After a lost reply, the next attempt looks for that row. If it finds the row, the job succeeds and the SQL does not run again. If the target stays unreachable, the app blocks that database until a person reconciles it.
+
+Teammate A built the executor and the first fault proxy, which sits between the worker and PostgreSQL and cuts the connection on command. I moved the proxy into a shared test kit and wrote the end-to-end tests on top. One test drops the reply to a commit, then checks that the SQL ran once. Another holds a table lock until all three attempts run out.
+
+![Diagram of retry exhaustion and the uncertain commit path](/projects/db-migration-platform/failure-path.webp)
+
+### Encrypt target credentials, and tie each one to its row
+
+**Options considered:** Store connection settings as plain text. Encrypt them. Or encrypt them and bind each one to its database ID.
+
+**What I chose:** AES-256-GCM with the row ID as extra authenticated data. The key lives in the environment, and the API never sends credentials to the browser.
+
+**Why:** The app holds the keys to other people's databases. The row ID means that a credential copied to another row fails to open.
+
+## Result and reflection
+
+I wrote the k6 load tests, and the team has results from two dates. On 16 November, with every job aimed at one database, the slowest 5% of jobs waited 199.5 seconds or more in the queue. The dashboards pointed at two causes: a fixed redelivery delay and a small connection pool.
+
+We each fixed a part. Teammate A made a finished job wake the next one. I added the `LISTEN/NOTIFY` wake-up. Teammate B made the pool size configurable, and I raised it from 5 to 20. On 21 November the same figure was 27 ms, and all 2,100 jobs succeeded. I had also made the test client poll less often between the runs, so the fixes cannot take credit for the whole gain.
+
+![Tempo trace of one migration, from the API request to the worker](/projects/db-migration-platform/trace.webp)
+
+One trace follows a migration from the HTTP request, through the queue, to the SQL on the target.

@@ -1,0 +1,73 @@
+{
+  "slug": "mejirowise",
+  "title": "Mejiro Express",
+  "aka": "mejirowise",
+  "oneLiner": "Picks which packages to load into a truck, finds a legal 3D arrangement, and replays every move of the search.",
+  "role": "Hill climbing, move generator, 3D viewer",
+  "team": "team of 3",
+  "period": "Sep to Nov 2026",
+  "status": "coursework",
+  "award": null,
+  "stack": [
+    "Python",
+    "FastAPI",
+    "NumPy",
+    "TypeScript",
+    "React",
+    "React Three Fiber",
+    "Three.js",
+    "Zustand",
+    "Docker"
+  ],
+  "links": {
+    "repo": "https://github.com/samuelsondhrm/mejirowise",
+    "live": null,
+    "demo": null
+  },
+  "repoVisibility": "public",
+  "caseStudy": true,
+  "cardImage": "/projects/mejirowise/card.webp",
+  "images": [
+    {
+      "src": "/projects/mejirowise/card.webp",
+      "alt": "Mejiro Express with the camera locked on truck-a. Seven colored boxes sit in a transparent container, and the results panel shows a best score of 208 at 100 of 100 kg.",
+      "kind": "screenshot",
+      "caption": "The best load for the test set: seven packages, 100 of 100 kg, score 208. The runtime on screen comes from a rerun on another machine."
+    },
+    {
+      "src": "/projects/mejirowise/replay.webp",
+      "alt": "Replay at iteration 6 of 108. Dashed arcs show two packages trading places between the dock and the truck.",
+      "kind": "screenshot",
+      "caption": "Iteration 6 on seed 123. A swap brings in a heavier package and lifts the score from 170 to 200."
+    },
+    {
+      "src": "/projects/mejirowise/setup.webp",
+      "alt": "Setup panel with the four hill-climbing variants, next to the 3D scene and the results panel.",
+      "kind": "screenshot",
+      "caption": "Pick a problem, an algorithm and a seed, then run. Hill climbing has four variants."
+    },
+    {
+      "src": "/projects/mejirowise/fragile.webp",
+      "alt": "Close view of van-1 with striped red fragile boxes on top of other packages, at 60 of 60 kg.",
+      "kind": "screenshot",
+      "caption": "Striped boxes are fragile. Nothing may rest on them."
+    }
+  ],
+  "demo": {
+    "type": "video",
+    "src": "/projects/mejirowise/demo.mp4",
+    "poster": "/projects/mejirowise/demo-poster.webp",
+    "durationSec": 7.9,
+    "caption": "Recorded in the app: a replay of the search on seed 123."
+  },
+  "metrics": [
+    {
+      "label": "Sideways runs that end on the proven optimum",
+      "value": "3 of 3 seeds"
+    },
+    {
+      "label": "Hill-climbing variants",
+      "value": "4"
+    }
+  ]
+}

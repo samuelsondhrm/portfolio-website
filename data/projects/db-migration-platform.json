@@ -1,0 +1,97 @@
+{
+  "slug": "db-migration-platform",
+  "title": "Database migration platform",
+  "aka": "Platform Database",
+  "oneLiner": "Teams browse their databases and run reviewed SQL migrations, with a record of every attempt.",
+  "role": "Backend and platform engineer: queue, locks, connections, telemetry, load tests",
+  "team": "team of 3",
+  "period": "Oct to Nov 2026",
+  "status": "coursework",
+  "award": null,
+  "stack": [
+    "Go",
+    "PostgreSQL",
+    "SQLite",
+    "NATS JetStream",
+    "OpenTelemetry",
+    "Prometheus",
+    "Grafana",
+    "k6",
+    "React",
+    "TanStack",
+    "Docker"
+  ],
+  "links": {
+    "repo": "https://github.com/NeswaEA/IF3110_K01_G03",
+    "live": null,
+    "demo": null
+  },
+  "repoVisibility": "public",
+  "caseStudy": true,
+  "cardImage": "/projects/db-migration-platform/card.webp",
+  "images": [
+    {
+      "src": "/projects/db-migration-platform/card.webp",
+      "alt": "Four rows of queued jobs, one row per database. Each row passes one job at a time through a red lock, then lands in a record of committed and failed attempts.",
+      "kind": "diagram",
+      "caption": "Diagram: one lock per database, and a record of every attempt."
+    },
+    {
+      "src": "/projects/db-migration-platform/approved.webp",
+      "alt": "The app shows a migration called Add item status and tags at step 3 of 6. Two group leaders approved it, one with the comment: Dry-run passed. Safe to apply.",
+      "kind": "screenshot",
+      "caption": "The leader of every group with access has to approve before the run button appears. Real app on a local Docker stack with demo data. The app is in Indonesian."
+    },
+    {
+      "src": "/projects/db-migration-platform/diff.webp",
+      "alt": "Schema comparison page listing three differences: a new table item_tags, a new index and a new status column.",
+      "kind": "screenshot",
+      "caption": "The app compares two schemas and drafts the migration. Real app on a local Docker stack with demo data. The app is in Indonesian."
+    },
+    {
+      "src": "/projects/db-migration-platform/applied.webp",
+      "alt": "The same migration with all six steps complete and a button to request a rollback.",
+      "kind": "screenshot",
+      "caption": "The worker ran the migration, and the app offers a rollback. Real app on a local Docker stack with demo data. The app is in Indonesian."
+    },
+    {
+      "src": "/projects/db-migration-platform/pipeline.webp",
+      "alt": "Eight numbered steps: request, outbox, relay, queue, worker, lock, migrate and record. A dashed red line returns busy or failed jobs to the queue.",
+      "kind": "diagram",
+      "caption": "Diagram drawn from the code: the path from approved request to recorded attempt."
+    },
+    {
+      "src": "/projects/db-migration-platform/failure-path.webp",
+      "alt": "Two failure paths. In the first, three lock timeouts end in RETRY_EXHAUSTED. In the second, a proxy drops the commit reply and the worker checks the target history before it acts.",
+      "kind": "diagram",
+      "caption": "Diagram drawn from the tests: retry exhaustion and the uncertain commit."
+    },
+    {
+      "src": "/projects/db-migration-platform/trace.webp",
+      "alt": "Grafana Tempo trace with 75 spans. The API request takes 10.18 ms and the worker job takes 19.01 ms.",
+      "kind": "screenshot",
+      "caption": "Tempo trace from the team's stress test on 16 November 2026, cropped from the repo's docs."
+    }
+  ],
+  "demo": {
+    "type": "video",
+    "src": "/projects/db-migration-platform/demo.mp4",
+    "poster": "/projects/db-migration-platform/demo-poster.webp",
+    "durationSec": 8,
+    "caption": "Real screens from one migration: compare, dry-run, review, approve, run, then the new table. Each screen holds for about a second."
+  },
+  "metrics": [
+    {
+      "label": "Migrations per load test run, zero failed",
+      "value": "2,100"
+    },
+    {
+      "label": "p95 queue wait on one database, 16 Nov vs 21 Nov. We fixed the queue and also made the test client poll less.",
+      "value": "199.5 s to 27 ms"
+    },
+    {
+      "label": "Non-merge commits by Samson",
+      "value": "83 of 176"
+    }
+  ]
+}

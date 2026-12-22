@@ -1,0 +1,59 @@
+---
+title: "WARLOG"
+oneLiner: "Small shop owners record sales and stock by sending a WhatsApp voice note."
+role: "WhatsApp webhook, API endpoints, Firestore repositories, tests, owner interviews"
+period: "Jun 2026"
+stack: ["Python", "FastAPI", "Google Cloud Run", "Firestore", "BigQuery", "Gemini API", "WhatsApp Business API", "Flutter"]
+slug: "warlog"
+---
+
+## Summary
+
+WARLOG helps small shops keep track of sales and stock. The owner sends a voice note in WhatsApp, and WARLOG records the sale and updates the stock. When it is unsure what it heard, it asks the owner to say it again. We took 2nd place out of 100+ teams at the GCW 2.0 Hackathon (Gunadarma Codeweek).
+
+## Context and constraints
+
+Four of us built WARLOG for a hackathon in June 2026. I interviewed 4 shop owners.
+
+I wrote most of the WhatsApp webhook, plus API endpoints, Firestore repositories, tests, seed scripts and some of the mobile integration. My teammates wrote the voice handler with its speech and Gemini services, the restock engine, and most of the mobile app.
+
+A voice note goes through Google Speech-to-Text, with Indonesian first and English as the alternative. Gemini parses the intent. WARLOG then matches the product name, updates the stock, records the sale and sends a confirmation. It deletes the audio at the end.
+
+## Decisions
+
+### Put the conversation in WhatsApp, with a companion app
+
+**Options considered**
+
+- WhatsApp for voice notes and replies.
+- A mobile app with screens for stock, the credit book, reports and restock.
+
+**What I chose**
+
+We built both. The owner talks to WARLOG in WhatsApp, and a Flutter app sits next to it.
+
+### Ask again when confidence drops below 0.85
+
+**Options considered**
+
+- Act on every parsed voice note.
+- Set a threshold, and ask the owner to repeat the note when the score falls below it.
+
+**What I chose**
+
+We take the lower of two scores: one from Speech-to-Text, one from Gemini. The default threshold is 0.85, and each shop has its own setting. Below it, WARLOG repeats what it heard and asks the owner to say it again. At 0.85 or above, it records the sale at once and then sends a confirmation.
+
+### Draft the restock and let the owner approve it
+
+**Options considered**
+
+- Order stock for the owner without asking.
+- Write a restock draft and wait for the owner to approve it.
+
+**What I chose**
+
+We chose drafts. This path runs apart from the voice notes. A teammate's restock engine works out a quantity from average daily sales and supplier lead time, then drafts a WhatsApp message to the wholesaler. The owner makes the call.
+
+## Result and reflection
+
+WARLOG placed 2nd of 100+ teams at the GCW 2.0 Hackathon.

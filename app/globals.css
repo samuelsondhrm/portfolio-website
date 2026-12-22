@@ -1,0 +1,484 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f2efe7;
+  --paper-deep: #e8e4d9;
+  --rule: #dcd6c8;
+  --ink: #1b1a16;
+  --ink-soft: #3b3931;
+  --ink-mute: #6e6a5e;
+  --accent: #ce3a1b; /* fills, borders, display type above 24px */
+  --accent-text: #a82d12; /* small text and links */
+  --accent-deep: #8f2610; /* pressed */
+
+  /* lib/motion.ts holds the JS copies: change both. */
+  --dur-xs: 150ms;
+  --dur-sm: 300ms;
+  --dur-md: 600ms;
+  --dur-lg: 1000ms;
+  --dur-xl: 1600ms;
+  --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-panel: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --header-h: 4rem;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-rule: var(--rule);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-mute: var(--ink-mute);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-deep: var(--accent-deep);
+
+  --font-display: var(--font-martian), ui-monospace, monospace;
+  --font-body: var(--font-plex), ui-monospace, monospace;
+
+  --text-name: clamp(2rem, 7vw, 5.5rem);
+  --text-name--line-height: 0.95;
+  --text-name--letter-spacing: -0.03em;
+  --text-section: clamp(1.5rem, 3.5vw, 2.75rem);
+  --text-section--line-height: 1.05;
+  --text-section--letter-spacing: -0.02em;
+  --text-intro: 1.125rem;
+  --text-intro--line-height: 1.65;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.4;
+
+  --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
+
+  body {
+    color: var(--ink-soft);
+    font-family: var(--font-plex), ui-monospace, monospace;
+    font-size: 1rem;
+    line-height: 1.7;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  strong,
+  b {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Sections that take focus after an anchor jump are not controls. */
+  [tabindex="-1"]:focus-visible {
+    outline: none;
+  }
+}
+
+/* Lenis needs these while it runs. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.25rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: 0.5rem;
+    z-index: 60;
+    padding: 0.5rem 0.75rem;
+    background: var(--ink);
+    color: var(--paper);
+    transform: translateY(-200%);
+  }
+  .skip-link:focus {
+    transform: none;
+  }
+
+  .link {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition: color var(--dur-xs) var(--ease-standard);
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+  .link:active {
+    color: var(--accent-deep);
+  }
+
+
+  /* Hero: one screen, name bottom left, monogram beside it on wide screens. */
+  .hero {
+    position: relative;
+    min-height: calc(100dvh - var(--header-h));
+    isolation: isolate;
+  }
+  .hero-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    /* Static paper grain: phones, no WebGL, and the wait for the shader. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .43 0 0 0 0 .41 0 0 0 0 .37 0 0 0 .16 -.06'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+  .hero-canvas canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* A1. Only the boot script in components/intro/intro.ts can show this. */
+  .preloader {
+    display: none;
+  }
+  html[data-intro] .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: var(--paper);
+    color: var(--ink-mute);
+    clip-path: inset(0);
+  }
+  html[data-intro="exit"] .preloader {
+    pointer-events: none;
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 700ms var(--ease-panel);
+  }
+  .preloader-count {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(3rem, 12vw, 9rem);
+    line-height: 0.8;
+    letter-spacing: -0.03em;
+  }
+
+  /* A3 and A4 wait for their script. A timer in the boot script ends the wait. */
+  html[data-hero] [data-monogram-reveal="hero"],
+  html[data-hero="armed"]:not([data-intro="on"]) [data-hero-name] {
+    opacity: 0;
+  }
+
+  /* A8 */
+  .transition-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: var(--paper);
+    border-inline: 1px solid var(--ink);
+  }
+
+  /* A9: the image that follows the cursor. */
+  .row-preview {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 20;
+    width: 20rem;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid var(--ink);
+    background: var(--paper-deep);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms var(--ease-standard);
+  }
+  .row-preview[data-visible] {
+    opacity: 1;
+  }
+  .row-preview img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 200ms var(--ease-standard);
+  }
+  .row-preview img[data-active] {
+    opacity: 1;
+  }
+
+  /*
+   * Signature section, static layout. The pinned layout sits outside the
+   * layers at the end of this file, because it must beat the utilities.
+   */
+  .signature-pin {
+    position: relative;
+  }
+  .signature-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Project rows. The link stretches over the whole row. */
+  .project-row {
+    position: relative;
+    border-bottom: 1px solid var(--rule);
+    transition: background-color 200ms var(--ease-standard);
+  }
+  .project-row-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .project-row-link:focus-visible {
+    outline: none;
+  }
+  .project-row:has(.project-row-link:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  /* Above the link that covers the whole row. */
+  .project-row-demo {
+    position: relative;
+    z-index: 1;
+    width: fit-content;
+    max-width: 100%;
+  }
+  .project-row-demo[open] {
+    width: auto;
+  }
+  .project-row-demo summary {
+    width: fit-content;
+    padding-block: 0.375rem;
+    color: var(--accent-text);
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .project-row-line {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 250ms var(--ease-standard);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .project-row[data-linked]:hover {
+      background: var(--paper-deep);
+    }
+    .project-row[data-linked]:hover .project-row-line {
+      transform: scaleX(1);
+    }
+    /* ink-mute on paper-deep falls below 4.5:1. */
+    .project-row[data-linked]:hover .project-row-meta {
+      color: var(--ink-soft);
+    }
+  }
+
+  /* A10: native horizontal strip, no JavaScript. */
+  .strip {
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink-mute) transparent;
+    padding-inline: max(1rem, calc((100vw - 80rem) / 2 + 1.5rem));
+    scroll-padding-inline: max(1rem, calc((100vw - 80rem) / 2 + 1.5rem));
+  }
+  .strip > * {
+    flex: 0 0 min(21rem, 82vw);
+    scroll-snap-align: start;
+  }
+
+  /* Case study body. */
+  .prose {
+    max-width: 68ch;
+    overflow-wrap: break-word;
+  }
+  .prose h2 {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .prose > h2:first-child {
+    margin-top: 0;
+  }
+  .prose h3 {
+    margin-top: 3rem;
+    font-weight: 500;
+    font-size: 1.25rem;
+    line-height: 1.35;
+  }
+  .prose p,
+  .prose ul,
+  .prose ol,
+  .prose pre,
+  .prose table,
+  .prose blockquote,
+  .prose figure {
+    margin-top: 1rem;
+  }
+  .prose ul,
+  .prose ol {
+    padding-left: 1.5rem;
+  }
+  .prose ul {
+    list-style: "- ";
+  }
+  .prose ol {
+    list-style: decimal;
+  }
+  .prose li + li {
+    margin-top: 0.375rem;
+  }
+  .prose code {
+    font-family: inherit;
+    font-size: 0.875rem;
+    background: var(--paper-deep);
+    padding: 0.1em 0.3em;
+  }
+  .prose pre {
+    overflow-x: auto;
+    padding: 1rem;
+    background: var(--paper-deep);
+    line-height: 1.6;
+  }
+  .prose pre code {
+    padding: 0;
+  }
+  .prose figure {
+    margin-block: 2rem;
+  }
+  .prose table {
+    display: block;
+    overflow-x: auto;
+    font-size: 0.875rem;
+  }
+  .prose th,
+  .prose td {
+    padding: 0.5rem 1rem 0.5rem 0;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose blockquote {
+    padding-left: 1rem;
+    border-left: 1px solid var(--ink-mute);
+  }
+}
+
+/* The preloader lists the shader only where it loads. media.shader repeats this. */
+@media not ((width >= 768px) and (hover: hover) and (pointer: fine)) {
+  [data-intro-line="shader"] {
+    display: none;
+  }
+}
+
+/*
+ * A5, pinned. The boot script sets data-motion before the first paint, so the
+ * page has its final height at once. The stage sticks for one screen of scroll.
+ * lib/motion.ts repeats this query as media.pin: change both.
+ */
+@media (width >= 768px) and (height >= 480px) {
+  html[data-motion="on"] .signature {
+    max-width: none;
+    height: 200dvh;
+    padding: 0;
+  }
+  html[data-motion="on"] .signature-pin {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  html[data-motion="on"] .signature-media {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    /* Outside the box: a hairline around the small image, off screen at full size. */
+    outline: 2.5px solid var(--ink);
+  }
+  html[data-motion="on"] .signature-media img {
+    height: 100%;
+    object-fit: cover;
+  }
+  /* Before the image in the DOM, so the image covers it as it grows. */
+  html[data-motion="on"] .signature-context {
+    position: absolute;
+    inset: auto 0 calc(64% + 1.5rem);
+    margin: 0;
+    text-align: center;
+  }
+  /* An opaque label: readable on a light diagram and on a dark screenshot. */
+  html[data-motion="on"] .signature-title {
+    position: absolute;
+    left: 1.5rem;
+    bottom: 1.5rem;
+    margin: 0;
+    max-width: min(44rem, calc(100% - 3rem));
+    padding: 1.5rem;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

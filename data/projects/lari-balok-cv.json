@@ -1,0 +1,54 @@
+{
+  "slug": "lari-balok-cv",
+  "title": "Lari Balok CV",
+  "aka": null,
+  "oneLiner": "Prototype that flags racers who touch the ground in a traditional block race. The referee confirms or cancels each call. The demo runs on a simulated race.",
+  "role": "Wrote the software: pose tracking pipeline, judging rules and referee dashboard",
+  "team": null,
+  "period": "Nov 2026",
+  "status": "prototype",
+  "award": null,
+  "stack": [
+    "Python",
+    "Ultralytics YOLO11-pose",
+    "ByteTrack",
+    "OpenCV",
+    "JavaScript"
+  ],
+  "links": {
+    "repo": "https://github.com/samuelsondhrm/lari-balok-cv",
+    "live": null,
+    "demo": null
+  },
+  "repoVisibility": "public",
+  "caseStudy": false,
+  "cardImage": "/projects/lari-balok-cv/card.webp",
+  "images": [
+    {
+      "src": "/projects/lari-balok-cv/card.webp",
+      "alt": "Referee dashboard with three drawn racers on wooden blocks. A red dot marks the blue racer's foot on the ground and the scoreboard shows lane 2 as out.",
+      "kind": "screenshot",
+      "caption": "The dashboard flags lane 2 for a foot on the ground. The race is simulated: drawn figures and scripted keypoints replace the camera and the pose model. The judging code and dashboard are the real app."
+    },
+    {
+      "src": "/projects/lari-balok-cv/review-clip.webp",
+      "alt": "Evidence clip window with frame-step buttons, a slider at frame 63 of 90, a red cancel button and a yellow confirm button.",
+      "kind": "screenshot",
+      "caption": "The referee steps through the clip, then confirms (Sahkan) or cancels (Batalkan). The race is simulated: drawn figures and scripted keypoints replace the camera and the pose model. The judging code and dashboard are the real app."
+    },
+    {
+      "src": "/projects/lari-balok-cv/pipeline.webp",
+      "alt": "Diagram of five steps: side camera, pose and tracking, touch check, finish order, referee. Below it, three floor frames trigger a call and a finish time falls between two frames.",
+      "kind": "diagram",
+      "caption": "Diagram of the pipeline, drawn from the code. A touch counts after 3 frames at 30 fps."
+    }
+  ],
+  "demo": {
+    "type": "video",
+    "src": "/projects/lari-balok-cv/demo.mp4",
+    "poster": "/projects/lari-balok-cv/demo-poster.webp",
+    "durationSec": 8,
+    "caption": "Real dashboard and judging code on a simulated race: drawn figures and scripted keypoints, no camera footage."
+  },
+  "metrics": []
+}
